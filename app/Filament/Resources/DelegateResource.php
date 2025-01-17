@@ -1,0 +1,191 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\DelegateResource\Pages;
+use App\Filament\Resources\DelegateResource\RelationManagers;
+use App\Models\Delegates;
+use Illuminate\Database\Eloquent\Collection;
+use Filament\Forms;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Actions\Action;
+use Filament\Tables\Table;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class DelegateResource extends Resource
+{
+    protected static ?string $model = Delegates::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-user-group';
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\Toggle::make('is_group_registration')
+                    ->label('Group Registration')
+                    ->live()
+                    ->visible(fn ($record) => $record === null),
+
+                // Individual registration fields
+                Forms\Components\Section::make('Individual Registration')
+                    ->schema([
+                        Forms\Components\Grid::make(4)
+                            ->schema([
+                                Forms\Components\TextInput::make('first_name')
+                                    ->required()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('last_name')
+                                    ->required()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('middle_name')
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('circuit')
+                                    ->required()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('church')
+                                    ->required()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('age')
+                                    ->required()
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->maxValue(99),
+                            ]),
+                        Forms\Components\Textarea::make('concerns')
+                            ->required()
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                    ])
+                    ->visible(fn (Forms\Get $get, $record) =>
+                        $record !== null || !$get('is_group_registration')),
+
+                // Group registration fields
+                Forms\Components\Section::make('Group Registration')
+                    ->schema([
+                        Forms\Components\Repeater::make('delegates')
+                            ->schema([
+                                Forms\Components\TextInput::make('first_name')
+                                    ->required()
+                                    ->label('First Name')
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('last_name')
+                                    ->required()
+                                    ->label('Last Name')
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('middle_name')
+                                    ->label('Middle Name')
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('age')
+                                    ->required()
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->maxValue(99),
+                            ])
+                            ->columns(4)
+                            ->defaultItems(1)
+                            ->createItemButtonLabel('Add Delegate')
+                            ->label('Delegates List'),
+                        Forms\Components\TextInput::make('circuit')
+                            ->required()
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('church')
+                            ->required()
+                            ->maxLength(255),
+                        Forms\Components\Textarea::make('concerns')
+                            ->required()
+                            ->maxLength(255),
+                    ])
+                    ->columns(1)
+                    ->visible(fn (Forms\Get $get, $record) =>
+                        $record === null && $get('is_group_registration')),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('id')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('last_name')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('first_name')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('middle_name')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('circuit')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('church')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('age')
+                    ->numeric()
+                    ->sortable(),
+            ])
+            ->filters([
+                //
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+                Action::make('generateId')
+                    ->label('Generate ID')
+                    ->icon('heroicon-o-identification')
+                    ->action(function (Delegates $record) {
+                        // Generate PDF with ID card
+                        $pdf = Pdf::loadView('delegates.id-card', [
+                            'delegate' => $record
+                        ]);
+
+                        return response()->streamDownload(function () use ($pdf) {
+                            echo $pdf->output();
+                        }, $record->last_name . '_' . $record->first_name . '_ID.pdf');
+                    })
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\BulkAction::make('generateIds')
+                        ->label('Generate IDs')
+                        ->icon('heroicon-o-identification')
+                        ->action(function (Collection $records) {
+                            $pdf = Pdf::loadView('delegates.bulk-id-cards', [
+                                'delegates' => $records
+                            ]);
+
+                            return response()->streamDownload(function () use ($pdf) {
+                                echo $pdf->output();
+                            }, 'delegate_ids.pdf');
+                        })
+                ]),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListDelegates::route('/'),
+            'create' => Pages\CreateDelegate::route('/create'),
+            'edit' => Pages\EditDelegate::route('/{record}/edit'),
+        ];
+    }
+}
