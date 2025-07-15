@@ -18,6 +18,8 @@ return new class extends Migration
             $table->string('middle_name')->nullable();
             $table->string('church');
             $table->string('circuit');
+            $table->foreignId('circuit_id')->nullable()->constrained('circuits')->onDelete('set null');
+            $table->foreignId('zone_id')->nullable()->constrained('zones')->onDelete('set null');
             $table->integer('age');
             $table->string('concerns');
             $table->timestamps();

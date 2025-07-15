@@ -5,6 +5,9 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\DelegateResource\Pages;
 use App\Filament\Resources\DelegateResource\RelationManagers;
 use App\Models\Delegates;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Get;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Collection;
 use Filament\Forms;
 use Filament\Forms\Components\Repeater;
@@ -46,9 +49,22 @@ class DelegateResource extends Resource
                                     ->maxLength(255),
                                 Forms\Components\TextInput::make('middle_name')
                                     ->maxLength(255),
-                                Forms\Components\TextInput::make('circuit')
+                                Select::make('zone_id')
+                                    ->label('Zone')
+                                    ->relationship('zone', 'zone_name')
                                     ->required()
-                                    ->maxLength(255),
+                                    ->searchable()
+                                    ->reactive(),
+
+                                Select::make('circuit_id')
+                                    ->label('Circuit')
+                                    ->required()
+                                    ->options(fn (Get $get) =>
+                                    \App\Models\Circuit::where('zone_id', $get('zone_id'))->pluck('circuit_name', 'id')
+                                    )
+                                    ->disabled(fn (Get $get) => !$get('zone_id'))
+                                    ->searchable()
+                                    ->placeholder('Select a circuit'),
                                 Forms\Components\TextInput::make('church')
                                     ->required()
                                     ->maxLength(255),
@@ -92,9 +108,21 @@ class DelegateResource extends Resource
                             ->defaultItems(1)
                             ->createItemButtonLabel('Add Delegate')
                             ->label('Delegates List'),
-                        Forms\Components\TextInput::make('circuit')
+                        Select::make('zone_id')
+                            ->label('Zone')
+                            ->relationship('zone', 'zone_name')
                             ->required()
-                            ->maxLength(255),
+                            ->searchable()
+                            ->reactive(),
+                        Select::make('circuit_id')
+                            ->label('Circuit')
+                            ->required()
+                            ->options(fn (Get $get) =>
+                            \App\Models\Circuit::where('zone_id', $get('zone_id'))->pluck('circuit_name', 'id')
+                            )
+                            ->disabled(fn (Get $get) => !$get('zone_id'))
+                            ->searchable()
+                            ->placeholder('Select a circuit'),
                         Forms\Components\TextInput::make('church')
                             ->required()
                             ->maxLength(255),
@@ -135,7 +163,13 @@ class DelegateResource extends Resource
                     ->sortable(),
             ])
             ->filters([
-                //
+                SelectFilter::make('zone_id')
+                    ->label('Zone')
+                    ->relationship('zone', 'zone_name'), // assuming 'zone' relation exists
+
+                SelectFilter::make('circuit_id')
+                    ->label('Circuit')
+                    ->relationship('circuit', 'circuit_name'), // assuming 'circuit' relation exists
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

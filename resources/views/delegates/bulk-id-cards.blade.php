@@ -22,16 +22,6 @@
         .delegate-info {
             margin-left: 20px;
         }
-        .photo-placeholder {
-            width: 1in;
-            height: 1in;
-            border: 1px dashed #000;
-            position: absolute;
-            right: 20px;
-            top: 40px;
-            text-align: center;
-            line-height: 1in;
-        }
     </style>
 </head>
 <body>
