@@ -152,10 +152,10 @@ class DelegateResource extends Resource
                 Tables\Columns\TextColumn::make('middle_name')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('circuit')
+                Tables\Columns\TextColumn::make('circuit.circuit_name')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('church')
+                Tables\Columns\TextColumn::make('church.church_name')
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('age')
@@ -188,6 +188,7 @@ class DelegateResource extends Resource
                         }, $record->last_name . '_' . $record->first_name . '_ID.pdf');
                     })
             ])
+            //TODO mag butang ug view churches sa sulod sa circuits. i final na ang logic sa database aron ma han'ay na before coding pre registration
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),

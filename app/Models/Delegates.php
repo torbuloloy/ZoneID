@@ -12,13 +12,11 @@ class Delegates extends Model
         'last_name',
         'first_name',
         'middle_name',
-        'church',
-        'circuit',
+        'church_id',
         'circuit_id',
         'zone_id',
         'age',
         'concerns'
-
     ];
 
     public function zone()
@@ -29,6 +27,11 @@ class Delegates extends Model
     public function circuit()
     {
         return $this->belongsTo(Circuit::class);
+    }
+
+    public function church()
+    {
+        return $this->belongsTo(Church::class);
     }
 
 }

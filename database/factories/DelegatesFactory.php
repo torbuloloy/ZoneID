@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Church;
 use App\Models\Circuit;
 use App\Models\Zone;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -18,17 +19,21 @@ class DelegatesFactory extends Factory
      */
     public function definition(): array
     {
-        $circuit = Circuit::inRandomOrder()->first() ?? Circuit::factory()->create();
-        $zone = Zone::find($circuit->zone_id);
+        // Ensure at least one church exists
+        $church = Church::inRandomOrder()->first();
+        if (!$church) {
+            $church = Church::factory()->create(); // Create with valid church_name
+        }
+        $circuit = $church->circuit;
+        $zone = $circuit->zone;
 
         return [
             'last_name' => $this->faker->lastName,
             'first_name' => $this->faker->firstName,
-            'middle_name' => $this->faker->boolean(70) ? $this->faker->lastName : null,
-            'church' => $this->faker->company . ' Church',
-            'circuit' => $circuit->circuit_name,
+            'middle_name' => $this->faker->optional()->lastName,
+            'church_id' => $church->id,
             'circuit_id' => $circuit->id,
-            'zone_id' => $zone ? $zone->id : Zone::factory()->create()->id,
+            'zone_id' => $zone->id, // Corrected to use zone ID
             'age' => $this->faker->numberBetween(18, 80),
             'concerns' => $this->faker->sentence,
         ];

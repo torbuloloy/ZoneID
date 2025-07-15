@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('zones', function (Blueprint $table) {
             $table->id();
-            $table->string('zone_name');
+            $table->string('zone_name')->unique();
             $table->timestamps();
         });
     }

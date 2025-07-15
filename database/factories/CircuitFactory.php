@@ -18,8 +18,8 @@ class CircuitFactory extends Factory
     public function definition(): array
     {
         return [
-            'circuit_name' => $this->faker->unique()->streetName . ' Circuit',
-            'zone_id' => Zone::factory(),
+            'circuit_name' => $this->faker->unique()->word . ' Circuit',
+            'zone_id' => Zone::inRandomOrder()->first()->id ?? Zone::factory()->create()->id,
         ];
     }
 }

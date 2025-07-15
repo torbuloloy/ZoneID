@@ -34,8 +34,8 @@
         <div class="delegate-info">
             <p><strong>ID:</strong> {{ str_pad($delegate->id, 4, '0', STR_PAD_LEFT) }}</p>
             <p><strong>Name:</strong> {{ $delegate->last_name }}, {{ $delegate->first_name }} {{ $delegate->middle_name }}</p>
-            <p><strong>Church:</strong> {{ $delegate->church }}</p>
-            <p><strong>Circuit:</strong> {{ $delegate->circuit }}</p>
+            <p><strong>Church:</strong> {{ $delegate->church->church_name }}</p>
+            <p><strong>Circuit:</strong> {{ $delegate->circuit->circuit_name }}</p>
         </div>
 
 {{--        <div class="photo-placeholder">--}}

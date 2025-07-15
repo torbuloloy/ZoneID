@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('circuit_name');
             $table->foreignId('zone_id')->constrained()->onDelete('cascade');
+            $table->unique(['circuit_name', 'zone_id']);
             $table->timestamps();
         });
     }

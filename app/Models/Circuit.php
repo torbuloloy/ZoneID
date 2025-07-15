@@ -17,4 +17,8 @@ class Circuit extends Model
     {
         return $this->belongsTo(Zone::class);
     }
+    public function churches()
+    {
+        return $this->hasMany(Church::class);
+    }
 }

@@ -16,12 +16,11 @@ return new class extends Migration
             $table->string('last_name');
             $table->string('first_name');
             $table->string('middle_name')->nullable();
-            $table->string('church');
-            $table->string('circuit');
-            $table->foreignId('circuit_id')->nullable()->constrained('circuits')->onDelete('set null');
-            $table->foreignId('zone_id')->nullable()->constrained('zones')->onDelete('set null');
+            $table->foreignId('church_id')->constrained('churches')->onDelete('cascade');
+            $table->foreignId('circuit_id')->constrained('circuits')->onDelete('cascade');
+            $table->foreignId('zone_id')->constrained('zones')->onDelete('cascade');
             $table->integer('age');
-            $table->string('concerns');
+            $table->text('concerns')->nullable();
             $table->timestamps();
         });
     }
