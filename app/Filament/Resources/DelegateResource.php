@@ -76,6 +76,7 @@ class DelegateResource extends Resource
                             ]),
                         Forms\Components\Textarea::make('concerns')
                             ->required()
+                            ->label('Health Concerns')
                             ->maxLength(255)
                             ->columnSpanFull(),
                     ])
@@ -103,6 +104,10 @@ class DelegateResource extends Resource
                                     ->numeric()
                                     ->minValue(1)
                                     ->maxValue(99),
+                                Forms\Components\Textarea::make('concerns')
+                                    ->label('Health Concerns')
+                                    ->required()
+                                    ->maxLength(255),
                             ])
                             ->columns(4)
                             ->defaultItems(1)
@@ -123,12 +128,18 @@ class DelegateResource extends Resource
                             ->disabled(fn (Get $get) => !$get('zone_id'))
                             ->searchable()
                             ->placeholder('Select a circuit'),
-                        Forms\Components\TextInput::make('church')
+                        Select::make('church_id')
+                            ->label('Church')
                             ->required()
-                            ->maxLength(255),
-                        Forms\Components\Textarea::make('concerns')
-                            ->required()
-                            ->maxLength(255),
+                            ->options(fn (Get $get) =>
+                            \App\Models\Church::where('circuit_id', $get('circuit_id'))
+                                ->pluck('church_name', 'id')
+                                ->toArray()
+                            )
+                            //TODO adding of delegates do not work now, fix this ASAP and implmeent roles for pastors and youth
+                            ->searchable()
+                            ->placeholder('Select a church')
+                            ->reactive(),
                     ])
                     ->columns(1)
                     ->visible(fn (Forms\Get $get, $record) =>
@@ -188,7 +199,6 @@ class DelegateResource extends Resource
                         }, $record->last_name . '_' . $record->first_name . '_ID.pdf');
                     })
             ])
-            //TODO mag butang ug view churches sa sulod sa circuits. i final na ang logic sa database aron ma han'ay na before coding pre registration
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),

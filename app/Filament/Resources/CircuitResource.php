@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CircuitResource\Pages;
 use App\Filament\Resources\CircuitResource\RelationManagers;
+use App\Filament\Resources\CircuitResource\RelationManagers\ChurchesRelationManager;
 use App\Models\Circuit;
 use Filament\Forms;
 use Filament\Forms\Components\Select;
@@ -44,14 +45,25 @@ class CircuitResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('circuit_name')->label('Circuit Name'),
-                TextColumn::make('zone.zone_name')->label('Zone'),
+                TextColumn::make('circuit_name')->label('Circuit Name')->searchable()->sortable(),
+                TextColumn::make('zone.zone_name')->label('Zone')->searchable()->sortable(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('zone_id')
+                    ->label('Zone')
+                    ->relationship('zone', 'zone_name')
+                    ->searchable()
+                    ->preload()
+                    ->multiple(),
+                Tables\Filters\SelectFilter::make('circuit_id')
+                    ->label('Circuit')
+                    ->options(Circuit::pluck('circuit_name', 'id')->toArray())
+                    ->searchable()
+                    ->multiple(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\ViewAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -63,7 +75,7 @@ class CircuitResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            ChurchesRelationManager::class,
         ];
     }
 
