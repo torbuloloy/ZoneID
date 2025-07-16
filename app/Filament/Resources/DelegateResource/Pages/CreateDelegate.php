@@ -17,33 +17,37 @@ class CreateDelegate extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
+        // Log form data for debugging
+        \Log::info('Form data submitted', $data);
+
         // Handle individual registration
         if (!isset($data['is_group_registration']) || !$data['is_group_registration']) {
             $validator = Validator::make($data, [
                 'first_name' => 'required|string|max:255',
                 'last_name' => 'required|string|max:255',
-                'church' => 'required|string|max:255',
                 'age' => 'required|integer|min:1|max:99',
                 'concerns' => 'required|string|max:255',
                 'zone_id' => 'required|exists:zones,id',
                 'circuit_id' => 'required|exists:circuits,id',
+                'church_id' => 'required|exists:churches,id',
+                'role' => 'required|in:delegate,pastor',
             ]);
 
             if ($validator->fails()) {
+                \Log::error('Validation failed for individual registration', $validator->errors()->toArray());
                 throw new ValidationException($validator);
             }
 
-            $circuit = Circuit::find($data['circuit_id']);
             return [
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'middle_name' => $data['middle_name'] ?? null,
                 'age' => $data['age'],
-                'circuit' => $circuit ? $circuit->circuit_name : '',
                 'circuit_id' => $data['circuit_id'] ?? null,
                 'zone_id' => $data['zone_id'] ?? null,
-                'church' => $data['church'],
+                'church_id' => $data['church_id'],
                 'concerns' => $data['concerns'],
+                'role' => $data['role'],
             ];
         }
 
@@ -53,13 +57,15 @@ class CreateDelegate extends CreateRecord
             'delegates.*.first_name' => 'required|string|max:255',
             'delegates.*.last_name' => 'required|string|max:255',
             'delegates.*.age' => 'required|integer|min:1|max:99',
-            'church' => 'required|string|max:255',
-            'concerns' => 'required|string|max:255',
+            'delegates.*.concerns' => 'required|string|max:255',
+            'delegates.*.role' => 'required|in:delegate,pastor',
             'zone_id' => 'required|exists:zones,id',
             'circuit_id' => 'required|exists:circuits,id',
+            'church_id' => 'required|exists:churches,id',
         ]);
 
         if ($validator->fails()) {
+            \Log::error('Validation failed for group registration', $validator->errors()->toArray());
             throw new ValidationException($validator);
         }
 
@@ -73,24 +79,27 @@ class CreateDelegate extends CreateRecord
         }
 
         // Handle group registration
-        $circuit = Circuit::find($data['circuit_id']);
         $records = [];
 
         foreach ($data['delegates'] as $delegate) {
-            $records[] = Delegates::create([
-                'first_name' => $delegate['first_name'],
-                'last_name' => $delegate['last_name'],
-                'middle_name' => $delegate['middle_name'] ?? null,
-                'age' => $delegate['age'],
-                'circuit' => $circuit ? $circuit->circuit_name : '',
-                'circuit_id' => $data['circuit_id'] ?? null,
-                'zone_id' => $data['zone_id'] ?? null,
-                'church' => $data['church'],
-                'concerns' => $data['concerns'],
-            ]);
+            try {
+                $records[] = Delegates::create([
+                    'first_name' => $delegate['first_name'],
+                    'last_name' => $delegate['last_name'],
+                    'middle_name' => $delegate['middle_name'] ?? null,
+                    'age' => $delegate['age'],
+                    'circuit_id' => $data['circuit_id'] ?? null,
+                    'zone_id' => $data['zone_id'] ?? null,
+                    'church_id' => $data['church_id'] ?? null,
+                    'concerns' => $delegate['concerns'],
+                    'role' => $delegate['role'],
+                ]);
+            } catch (\Exception $e) {
+                \Log::error('Failed to create delegate', ['error' => $e->getMessage(), 'delegate' => $delegate]);
+                throw new \Exception("Failed to create delegate: {$e->getMessage()}");
+            }
         }
 
-        // Return the first record for Filament's post-creation handling
         return $records[0];
     }
 }

@@ -65,14 +65,30 @@ class DelegateResource extends Resource
                                     ->disabled(fn (Get $get) => !$get('zone_id'))
                                     ->searchable()
                                     ->placeholder('Select a circuit'),
-                                Forms\Components\TextInput::make('church')
+                                Select::make('church_id')
+                                    ->label('Church')
                                     ->required()
-                                    ->maxLength(255),
+                                    ->options(fn (Get $get) =>
+                                    \App\Models\Church::where('circuit_id', $get('circuit_id'))
+                                        ->pluck('church_name', 'id')
+                                        ->toArray()
+                                    )
+                                    ->searchable()
+                                    ->placeholder('Select a church')
+                                    ->reactive(),
                                 Forms\Components\TextInput::make('age')
                                     ->required()
                                     ->numeric()
                                     ->minValue(1)
                                     ->maxValue(99),
+                                Select::make('role')
+                                ->label('Role')
+                                    ->options([
+                                        'delegate' => 'Delegate',
+                                        'pastor' => 'Pastor',
+                                    ])
+                                    ->default('delegate')
+                                    ->required(),
                             ]),
                         Forms\Components\Textarea::make('concerns')
                             ->required()
@@ -108,6 +124,14 @@ class DelegateResource extends Resource
                                     ->label('Health Concerns')
                                     ->required()
                                     ->maxLength(255),
+                                Select::make('role')
+                                    ->label('Role')
+                                    ->options([
+                                        'delegate' => 'Delegate',
+                                        'pastor' => 'Pastor',
+                                    ])
+                                    ->default('delegate')
+                                    ->required(),
                             ])
                             ->columns(4)
                             ->defaultItems(1)
@@ -136,7 +160,6 @@ class DelegateResource extends Resource
                                 ->pluck('church_name', 'id')
                                 ->toArray()
                             )
-                            //TODO adding of delegates do not work now, fix this ASAP and implmeent roles for pastors and youth
                             ->searchable()
                             ->placeholder('Select a church')
                             ->reactive(),
