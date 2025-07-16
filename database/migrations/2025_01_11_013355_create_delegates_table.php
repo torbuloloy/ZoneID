@@ -20,6 +20,7 @@ return new class extends Migration
             $table->foreignId('circuit_id')->constrained('circuits')->onDelete('cascade');
             $table->foreignId('zone_id')->constrained('zones')->onDelete('cascade');
             $table->integer('age');
+            $table->enum('role', ['delegate', 'pastor']);
             $table->text('concerns')->nullable();
             $table->timestamps();
         });

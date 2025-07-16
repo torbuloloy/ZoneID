@@ -16,6 +16,7 @@ class Delegates extends Model
         'circuit_id',
         'zone_id',
         'age',
+        'role',
         'concerns'
     ];
 

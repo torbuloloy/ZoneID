@@ -35,6 +35,7 @@ class DelegatesFactory extends Factory
             'circuit_id' => $circuit->id,
             'zone_id' => $zone->id, // Corrected to use zone ID
             'age' => $this->faker->numberBetween(18, 80),
+            'role' => $this->faker->randomElement(['delegate', 'pastor']),
             'concerns' => $this->faker->sentence,
         ];
     }
