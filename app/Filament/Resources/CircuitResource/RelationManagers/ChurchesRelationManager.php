@@ -9,6 +9,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Validation\Rule;
 
 class ChurchesRelationManager extends RelationManager
 {
@@ -20,6 +21,14 @@ class ChurchesRelationManager extends RelationManager
             ->schema([
                 Forms\Components\TextInput::make('church_name')
                     ->required()
+                    ->rules(function ($record) {
+                        return [
+                            Rule::unique('churches', 'church_name')->ignore($record),
+                        ];
+                    })
+                    ->validationMessages([
+                        'unique' => 'This church already exists.',
+                    ])
                     ->maxLength(255),
             ]);
     }

@@ -1,10 +1,13 @@
 <?php
 
+use App\Filament\Pages\PreRegistrationPage;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect('/admin');
 });
+
+Route::get('/pre-registration', PreRegistrationPage::class)->name('pre-registration');
 
 //Route::middleware([
 //    'auth:sanctum',

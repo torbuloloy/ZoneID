@@ -30,6 +30,7 @@ class CircuitResource extends Resource
                 TextInput::make('circuit_name')
                     ->label('Circuit Name')
                     ->required()
+                    ->unique()
                     ->maxLength(255),
                 Select::make('zone_id')
                     ->label('Zone')

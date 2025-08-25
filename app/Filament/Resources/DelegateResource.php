@@ -91,8 +91,7 @@ class DelegateResource extends Resource
                                     ->required(),
                             ]),
                         Forms\Components\Textarea::make('concerns')
-                            ->required()
-                            ->label('Health Concerns')
+                            ->label('Health Concerns (if any)')
                             ->maxLength(255)
                             ->columnSpanFull(),
                     ])
@@ -121,8 +120,7 @@ class DelegateResource extends Resource
                                     ->minValue(1)
                                     ->maxValue(99),
                                 Forms\Components\Textarea::make('concerns')
-                                    ->label('Health Concerns')
-                                    ->required()
+                                    ->label('Health Concerns (if any)')
                                     ->maxLength(255),
                                 Select::make('role')
                                     ->label('Role')
@@ -199,12 +197,24 @@ class DelegateResource extends Resource
             ->filters([
                 SelectFilter::make('zone_id')
                     ->label('Zone')
-                    ->relationship('zone', 'zone_name'), // assuming 'zone' relation exists
+                    ->multiple()
+                    ->relationship('zone', 'zone_name')
+                    ->searchable()
+                    ->preload(),
 
                 SelectFilter::make('circuit_id')
                     ->label('Circuit')
-                    ->relationship('circuit', 'circuit_name'), // assuming 'circuit' relation exists
+                    ->relationship('circuit', 'circuit_name')
+                    ->searchable()
+                    ->preload(),
+
+                SelectFilter::make('church_id')
+                    ->label('Church')
+                    ->relationship('church', 'church_name')
+                    ->searchable()
+                    ->preload(),
             ])
+
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
