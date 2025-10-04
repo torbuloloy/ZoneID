@@ -10,11 +10,14 @@ use App\Models\Circuit;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Database\Eloquent\Model;
+use Filament\Notifications\Notification;
+
 
 class CreateDelegate extends CreateRecord
 {
     protected static string $resource = DelegateResource::class;
 
+    protected static bool $canCreateAnother = false;
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         // Log form data for debugging
@@ -101,5 +104,16 @@ class CreateDelegate extends CreateRecord
         }
 
         return $records[0];
+    }
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
+    protected function getCreatedNotification(): ?Notification
+    {
+        return Notification::make()
+            ->success()
+            ->title('Delegate added')
+            ->body('The delegate has been successfully registered.');
     }
 }

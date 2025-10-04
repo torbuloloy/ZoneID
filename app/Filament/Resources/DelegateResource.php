@@ -53,7 +53,6 @@ class DelegateResource extends Resource
                                     ->label('Zone')
                                     ->relationship('zone', 'zone_name')
                                     ->required()
-                                    ->searchable()
                                     ->reactive(),
 
                                 Select::make('circuit_id')
@@ -63,7 +62,6 @@ class DelegateResource extends Resource
                                     \App\Models\Circuit::where('zone_id', $get('zone_id'))->pluck('circuit_name', 'id')
                                     )
                                     ->disabled(fn (Get $get) => !$get('zone_id'))
-                                    ->searchable()
                                     ->placeholder('Select a circuit'),
                                 Select::make('church_id')
                                     ->label('Church')
@@ -92,6 +90,8 @@ class DelegateResource extends Resource
                             ]),
                         Forms\Components\Textarea::make('concerns')
                             ->label('Health Concerns (if any)')
+                            ->placeholder('NA if none')
+                            ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
                     ])
@@ -121,6 +121,8 @@ class DelegateResource extends Resource
                                     ->maxValue(99),
                                 Forms\Components\Textarea::make('concerns')
                                     ->label('Health Concerns (if any)')
+                                    ->placeholder('NA if none')
+                                    ->required()
                                     ->maxLength(255),
                                 Select::make('role')
                                     ->label('Role')
@@ -139,7 +141,6 @@ class DelegateResource extends Resource
                             ->label('Zone')
                             ->relationship('zone', 'zone_name')
                             ->required()
-                            ->searchable()
                             ->reactive(),
                         Select::make('circuit_id')
                             ->label('Circuit')
@@ -148,7 +149,6 @@ class DelegateResource extends Resource
                             \App\Models\Circuit::where('zone_id', $get('zone_id'))->pluck('circuit_name', 'id')
                             )
                             ->disabled(fn (Get $get) => !$get('zone_id'))
-                            ->searchable()
                             ->placeholder('Select a circuit'),
                         Select::make('church_id')
                             ->label('Church')
@@ -193,6 +193,18 @@ class DelegateResource extends Resource
                 Tables\Columns\TextColumn::make('age')
                     ->numeric()
                     ->sortable(),
+            ])
+            ->headerActions([
+                \Filament\Tables\Actions\Action::make('export')
+                    ->label('Export')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->action(function ($livewire) {
+                        $filters = $livewire->filters ?? [];
+                        return \Maatwebsite\Excel\Facades\Excel::download(
+                            new \App\Exports\DelegatesExport($filters),
+                            'delegates.xlsx'
+                        );
+                    }),
             ])
             ->filters([
                 SelectFilter::make('zone_id')
