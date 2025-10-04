@@ -19,12 +19,26 @@ class StatsOverview extends BaseWidget
             ->groupBy('zone_id')
             ->pluck('total', 'zone_id'); // [zone_id => count]
 
-        // Build stats array dynamically
         $stats = [];
 
         foreach ($zones as $zoneId => $zoneName) {
-            $count = $delegateCounts[$zoneId] ?? 0; // default to 0 if no data
-            $stats[] = Stat::make($zoneName, $count);
+            $count = $delegateCounts[$zoneId] ?? 0;
+
+            // Add description dynamically
+            $description = $count > 0 ? "{$count} delegates" : "No delegates yet";
+
+            // Choose icon based on count
+            $descriptionIcon = $count > 0
+                ? 'heroicon-m-arrow-trending-up'
+                : 'heroicon-m-minus';
+
+            // Conditional color
+            $color = $count > 0 ? 'success' : 'danger';
+
+            $stats[] = Stat::make($zoneName, $count)
+                ->description($description)
+                ->descriptionIcon($descriptionIcon)
+                ->color($color);
         }
 
         return $stats;
