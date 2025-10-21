@@ -27,7 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->favicon(asset('storage/nemd.ico'))
-            ->brandName('NEMD ID Generator')
+            ->brandName('AYP NEMD R.S.')
             ->login()
             ->colors([
                 'primary' => Color::Amber,
