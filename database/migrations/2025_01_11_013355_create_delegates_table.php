@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('last_name');
             $table->string('first_name');
             $table->string('middle_name')->nullable();
+            $table->string('suffix')->default('');
+            $table->string('nickname');
             $table->foreignId('church_id')->constrained('churches')->onDelete('cascade');
             $table->foreignId('circuit_id')->constrained('circuits')->onDelete('cascade');
             $table->foreignId('zone_id')->constrained('zones')->onDelete('cascade');
@@ -23,6 +25,8 @@ return new class extends Migration
             $table->enum('role', ['delegate', 'pastor']);
             $table->text('concerns')->nullable();
             $table->timestamps();
+
+            $table->unique(['last_name', 'first_name', 'suffix', 'church_id'], 'unique_delegate_per_church');
         });
     }
 

@@ -12,6 +12,8 @@ class Delegates extends Model
         'last_name',
         'first_name',
         'middle_name',
+        'suffix',
+        'nickname',
         'church_id',
         'circuit_id',
         'zone_id',

@@ -49,6 +49,20 @@ class DelegateResource extends Resource
                                     ->maxLength(255),
                                 Forms\Components\TextInput::make('middle_name')
                                     ->maxLength(255),
+                                Forms\Components\TextInput::make('nickname')
+                                    ->required()
+                                    ->maxLength(255),
+                                Select::make('suffix')
+                                    ->options([
+                                        'Jr.' => 'Jr.',
+                                        'Sr.' => 'Sr.',
+                                        'II' => 'II',
+                                        'III' => 'III',
+                                        'IV' => 'IV',
+                                        'V' => 'V',
+                                    ])
+                                    ->placeholder('Suffix (optional)')
+                                    ->nullable(),
                                 Select::make('zone_id')
                                     ->label('Zone')
                                     ->relationship('zone', 'zone_name')
@@ -80,7 +94,7 @@ class DelegateResource extends Resource
                                     ->minValue(1)
                                     ->maxValue(99),
                                 Select::make('role')
-                                ->label('Role')
+                                    ->label('Role')
                                     ->options([
                                         'delegate' => 'Delegate',
                                         'pastor' => 'Pastor',
@@ -114,6 +128,21 @@ class DelegateResource extends Resource
                                 Forms\Components\TextInput::make('middle_name')
                                     ->label('Middle Name')
                                     ->maxLength(255),
+                                Forms\Components\TextInput::make('nickname')
+                                    ->required()
+                                    ->maxLength(255),
+                                Select::make('suffix')
+                                    ->label('Suffix')
+                                    ->options([
+                                        'Jr.' => 'Jr.',
+                                        'Sr.' => 'Sr.',
+                                        'II' => 'II',
+                                        'III' => 'III',
+                                        'IV' => 'IV',
+                                        'V' => 'V',
+                                    ])
+                                    ->placeholder('Optional')
+                                    ->nullable(),
                                 Forms\Components\TextInput::make('age')
                                     ->required()
                                     ->numeric()
@@ -181,7 +210,16 @@ class DelegateResource extends Resource
                 Tables\Columns\TextColumn::make('first_name')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('middle_name')
+                Tables\Columns\TextColumn::make('nickname')
+                    ->searchable()
+                    ->badge()
+                    ->sortable()
+                    ->color(function (string $state): string {
+                        $colors = ['primary', 'danger', 'warning', 'success', 'info', 'gray'];
+
+                        return $colors[abs(crc32($state)) % count($colors)];
+                    }),
+                Tables\Columns\TextColumn::make('suffix')
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('circuit.circuit_name')
@@ -194,6 +232,8 @@ class DelegateResource extends Resource
                     ->numeric()
                     ->sortable(),
             ])
+            ->poll('3s')
+            ->defaultSort('id', 'desc')
             ->headerActions([
                 \Filament\Tables\Actions\Action::make('export')
                     ->label('Export')
@@ -276,6 +316,7 @@ class DelegateResource extends Resource
             'index' => Pages\ListDelegates::route('/'),
             'create' => Pages\CreateDelegate::route('/create'),
             'edit' => Pages\EditDelegate::route('/{record}/edit'),
+            'registration-summary' => Pages\RegistrationSummary::route('/summary'),
         ];
     }
 }

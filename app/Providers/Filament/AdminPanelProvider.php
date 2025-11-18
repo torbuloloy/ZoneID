@@ -29,6 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('storage/nemd.ico'))
             ->brandName('AYP NEMD R.S.')
             ->login()
+            ->registration()
             ->colors([
                 'primary' => Color::Amber,
             ])
