@@ -17,12 +17,13 @@ return new class extends Migration
             $table->string('first_name');
             $table->string('middle_name')->nullable();
             $table->string('suffix')->default('');
-            $table->string('nickname');
+            $table->string('nickname')->default('');
             $table->foreignId('church_id')->constrained('churches')->onDelete('cascade');
             $table->foreignId('circuit_id')->constrained('circuits')->onDelete('cascade');
             $table->foreignId('zone_id')->constrained('zones')->onDelete('cascade');
             $table->integer('age');
-            $table->enum('role', ['delegate', 'pastor']);
+            $table->enum('role', ['delegate', 'pastor', 'driver', 'guardian', 'working committee' ]);
+            $table->enum('is_pk', ['yes', 'no'])->default('no');
             $table->text('concerns')->nullable();
             $table->timestamps();
 

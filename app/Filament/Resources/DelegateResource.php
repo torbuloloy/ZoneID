@@ -7,6 +7,7 @@ use App\Filament\Resources\DelegateResource\RelationManagers;
 use App\Models\Delegates;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Get;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Collection;
 use Filament\Forms;
@@ -83,8 +84,7 @@ class DelegateResource extends Resource
                                     ->options(fn (Get $get) =>
                                     \App\Models\Church::where('circuit_id', $get('circuit_id'))
                                         ->pluck('church_name', 'id')
-                                        ->toArray()
-                                    )
+                                        ->toArray())
                                     ->searchable()
                                     ->placeholder('Select a church')
                                     ->reactive(),
@@ -98,9 +98,14 @@ class DelegateResource extends Resource
                                     ->options([
                                         'delegate' => 'Delegate',
                                         'pastor' => 'Pastor',
+                                        'driver' => 'Driver',
+                                        'guardian' => 'Guardian',
+                                        'working committee' => 'Working Committee',
                                     ])
                                     ->default('delegate')
                                     ->required(),
+                                Forms\Components\Toggle::make('is_pk')
+                                ->label('Pastors Kid (PK)'),
                             ]),
                         Forms\Components\Textarea::make('concerns')
                             ->label('Health Concerns (if any)')
@@ -219,18 +224,42 @@ class DelegateResource extends Resource
 
                         return $colors[abs(crc32($state)) % count($colors)];
                     }),
-                Tables\Columns\TextColumn::make('suffix')
-                    ->searchable()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('circuit.circuit_name')
-                    ->searchable()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('church.church_name')
-                    ->searchable()
-                    ->sortable(),
                 Tables\Columns\TextColumn::make('age')
                     ->numeric()
                     ->sortable(),
+                Tables\Columns\TextColumn::make('age_category')
+                    ->label('Category')
+                    ->badge()
+                    ->getStateUsing(function ($record) {
+                        $age = $record->age;
+
+                        return match (true) {
+                            $age < 12 => 'Children',
+                            $age < 18 => 'Young Teens',
+                            $age <= 30 => 'Young People',
+                            default => 'Adults',
+                        };
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        'Children' => 'success',
+                        'Young Teens' => 'info',
+                        'Young People' => 'warning',
+                        'Adults' => 'gray',
+                    }),
+                TextColumn::make('is_pk')
+                    ->label('PK')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => strtoupper($state))
+                    ->color(fn (string $state): string => match ($state) {
+                        'yes' => 'success',
+                        'no' => 'danger',
+                        default => 'gray',
+                    })
+                    ->alignCenter(),
+                Tables\Columns\TextColumn::make('church.church_name')
+                    ->searchable()
+                    ->sortable(),
+
             ])
             ->poll('3s')
             ->defaultSort('id', 'desc')

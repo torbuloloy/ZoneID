@@ -19,6 +19,7 @@ class Delegates extends Model
         'zone_id',
         'age',
         'role',
+        'is_pk',
         'concerns'
     ];
 

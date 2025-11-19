@@ -37,7 +37,7 @@ class CreateDelegate extends CreateRecord
                 'zone_id' => 'required|exists:zones,id',
                 'circuit_id' => 'required|exists:circuits,id',
                 'church_id' => 'required|exists:churches,id',
-                'role' => 'required|in:delegate,pastor',
+                'role' => 'required|in:delegate,pastor,driver,guardian,working committee',
             ]);
 
             if ($validator->fails()) {
@@ -84,17 +84,17 @@ class CreateDelegate extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        $this->createdIds = []; // Reset IDs
+        $this->createdIds = [];
 
         try {
-            // 1. HANDLE SINGLE REGISTRATION
+
             if (!isset($data['is_group_registration']) || !$data['is_group_registration']) {
                 $record = parent::handleRecordCreation($data);
                 $this->createdIds[] = $record->id;
                 return $record;
             }
 
-            // Handle group registration
+
             $records = [];
 
             foreach ($data['delegates'] as $delegate) {

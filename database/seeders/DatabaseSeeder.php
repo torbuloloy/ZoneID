@@ -325,6 +325,6 @@ class DatabaseSeeder extends Seeder
         }
 
         // Seed 200 delegates
-       // Delegates::factory()->count(200)->create();
+        Delegates::factory()->count(1032)->create();
     }
 }

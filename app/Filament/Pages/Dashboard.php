@@ -2,8 +2,9 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Admin\Widgets\DelegatesByZoneChart;
+use Filament\Pages\Dashboard as BaseDashboard;
 
-class Dashboard extends \Filament\Pages\Dashboard
+class Dashboard extends BaseDashboard
 {
+
 }

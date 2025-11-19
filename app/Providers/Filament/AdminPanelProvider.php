@@ -27,7 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->favicon(asset('storage/nemd.ico'))
-            ->brandName('AYP NEMD R.S.')
+            ->brandName('NEMD Registration System')
             ->login()
             ->registration()
             ->colors([
