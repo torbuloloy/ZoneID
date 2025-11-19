@@ -217,7 +217,6 @@ class DelegateResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('nickname')
                     ->searchable()
-                    ->badge()
                     ->sortable()
                     ->color(function (string $state): string {
                         $colors = ['primary', 'danger', 'warning', 'success', 'info', 'gray'];

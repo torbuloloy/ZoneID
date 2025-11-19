@@ -21,8 +21,7 @@ class CircuitResource extends Resource
 {
     protected static ?string $model = Circuit::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-
+    protected static ?string $navigationIcon = 'antdesign-idcard-o';
     public static function form(Form $form): Form
     {
         return $form

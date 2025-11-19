@@ -17,7 +17,7 @@ class PreRegistrationResource extends Resource
 {
     protected static ?string $model = PreRegistration::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'fluentui-globe-desktop-20-o';
 
     public static function form(Form $form): Form
     {

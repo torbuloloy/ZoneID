@@ -29,6 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('storage/nemd.ico'))
             ->brandName('NEMD Registration System')
             ->login()
+            ->sidebarCollapsibleOnDesktop()
             ->registration()
             ->colors([
                 'primary' => Color::Amber,
