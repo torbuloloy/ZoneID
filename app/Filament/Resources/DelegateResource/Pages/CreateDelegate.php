@@ -82,83 +82,72 @@ class CreateDelegate extends CreateRecord
         return $data;
     }
 
-    protected function handleRecordCreation(array $data): Model
+    public function create(bool $another = false): void
     {
+        $data = $this->form->getState();
+
+        // ✅ INDIVIDUAL → let Filament handle it
+        if (empty($data['is_group_registration'])) {
+            parent::create($another);
+            return;
+        }
+
+        // ✅ GROUP REGISTRATION → FULL MANUAL CONTROL
         $this->createdIds = [];
 
-        try {
+        foreach ($data['delegates'] as $index => $delegate) {
+            try {
+                $created = Delegates::create([
+                    'first_name' => $delegate['first_name'],
+                    'last_name' => $delegate['last_name'],
+                    'middle_name' => $delegate['middle_name'] ?? null,
+                    'suffix' => $delegate['suffix'] ?? '',
+                    'nickname' => $delegate['nickname'],
+                    'age' => $delegate['age'],
+                    'circuit_id' => $data['circuit_id'],
+                    'zone_id' => $data['zone_id'],
+                    'church_id' => $data['church_id'],
+                    'concerns' => $delegate['concerns'],
+                    'role' => $delegate['role'],
+                ]);
 
-            if (!isset($data['is_group_registration']) || !$data['is_group_registration']) {
-                $record = parent::handleRecordCreation($data);
-                $this->createdIds[] = $record->id;
-                return $record;
-            }
+                $this->createdIds[] = $created->id;
 
+            } catch (QueryException $e) {
+                if ($e->errorInfo[1] == 1062) {
+                    $fullName = trim(
+                        $delegate['first_name'].' '.
+                        ($delegate['middle_name'] ?? '').' '.
+                        $delegate['last_name'].' '.
+                        ($delegate['suffix'] ?? '')
+                    );
 
-            $records = [];
+                    Notification::make()
+                        ->danger()
+                        ->title('Duplicate Entry')
+                        ->body("Duplicate delegate: {$fullName}")
+                        ->persistent()
+                        ->send();
 
-            foreach ($data['delegates'] as $delegate) {
-                try {
-                    $createdDelegate = Delegates::create([
-                        'first_name' => $delegate['first_name'],
-                        'last_name' => $delegate['last_name'],
-                        'middle_name' => $delegate['middle_name'] ?? null,
-                        'suffix' => $delegate['suffix'] ?? null,
-                        'nickname' => $delegate['nickname'],
-                        'age' => $delegate['age'],
-                        'circuit_id' => $data['circuit_id'] ?? null,
-                        'zone_id' => $data['zone_id'] ?? null,
-                        'church_id' => $data['church_id'] ?? null,
-                        'concerns' => $delegate['concerns'],
-                        'role' => $delegate['role'],
-                    ]);
-
-                    $records[] = $createdDelegate;
-                    $this->createdIds[] = $createdDelegate->id; // Store ID
-
-                } catch (QueryException $e) {
-                    // Check if it's a duplicate entry error
-
-                    if ($e->errorInfo[1] == 1062) {
-                        $suffix = !empty($delegate['suffix']) ? " {$delegate['suffix']}" : '';
-                        $middleName = !empty($delegate['middle_name']) ? " {$delegate['middle_name']}" : '';
-                        $fullName = trim("{$delegate['first_name']}{$middleName} {$delegate['last_name']}{$suffix}");
-
-                        Notification::make()
-                            ->danger()
-                            ->title('Duplicate Entry')
-                            ->body("A delegate named '{$fullName}' is already registered for this church.")
-                            ->persistent()
-                            ->send();
-
-                        $this->halt();
-                    }
-                    throw $e;
+                    return; // 🔑 EXIT CLEANLY
                 }
+
+                throw $e;
             }
-
-            return $records[0];
-
-        } catch (QueryException $e) {
-            // Handle duplicate entry for individual registration
-            if ($e->errorInfo[1] == 1062) {
-                $suffix = !empty($data['suffix']) ? " {$data['suffix']}" : '';
-                $fullName = trim("{$data['first_name']} " . ($data['middle_name'] ?? '') . " {$data['last_name']}");
-
-                Notification::make()
-                    ->danger()
-                    ->title('Duplicate Entry')
-                    ->body("A delegate named '{$fullName}' is already registered for this church.")
-                    ->persistent()
-                    ->send();
-
-                $this->halt();
-            }
-
-            \Log::error('Failed to create delegate', ['error' => $e->getMessage()]);
-            throw $e;
         }
+
+        // ✅ SUCCESS FLOW
+        Session::put('created_delegate_ids', $this->createdIds);
+
+        Notification::make()
+            ->success()
+            ->title('Delegates registered')
+            ->body(count($this->createdIds).' delegates successfully registered.')
+            ->send();
+
+        $this->redirect(DelegateResource::getUrl('registration-summary'));
     }
+
 
     protected function getRedirectUrl(): string
     {

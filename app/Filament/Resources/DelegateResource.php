@@ -63,6 +63,7 @@ class DelegateResource extends Resource
                                         'V' => 'V',
                                     ])
                                     ->placeholder('Suffix (optional)')
+                                    ->default('""')
                                     ->nullable(),
                                 Select::make('zone_id')
                                     ->label('Zone')
@@ -147,6 +148,7 @@ class DelegateResource extends Resource
                                         'V' => 'V',
                                     ])
                                     ->placeholder('Optional')
+                                    ->default('""')
                                     ->nullable(),
                                 Forms\Components\TextInput::make('age')
                                     ->required()
@@ -163,6 +165,9 @@ class DelegateResource extends Resource
                                     ->options([
                                         'delegate' => 'Delegate',
                                         'pastor' => 'Pastor',
+                                        'driver' => 'Driver',
+                                        'guardian' => 'Guardian',
+                                        'working committee' => 'Working Committee',
                                     ])
                                     ->default('delegate')
                                     ->required(),
@@ -258,6 +263,10 @@ class DelegateResource extends Resource
                 Tables\Columns\TextColumn::make('church.church_name')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('role')
+                    ->searchable()
+                    ->sortable()
+                    ->formatStateUsing(fn (string $state): string => ucwords($state)),
 
             ])
             ->poll('3s')
@@ -298,19 +307,19 @@ class DelegateResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
-                Action::make('generateId')
-                    ->label('Generate ID')
-                    ->icon('heroicon-o-identification')
-                    ->action(function (Delegates $record) {
-                        // Generate PDF with ID card
-                        $pdf = Pdf::loadView('delegates.id-card', [
-                            'delegate' => $record
-                        ]);
-
-                        return response()->streamDownload(function () use ($pdf) {
-                            echo $pdf->output();
-                        }, $record->last_name . '_' . $record->first_name . '_ID.pdf');
-                    })
+//                Action::make('generateId')
+//                    ->label('Generate ID')
+//                    ->icon('heroicon-o-identification')
+//                    ->action(function (Delegates $record) {
+//                        // Generate PDF with ID card
+//                        $pdf = Pdf::loadView('delegates.id-card', [
+//                            'delegate' => $record
+//                        ]);
+//
+//                        return response()->streamDownload(function () use ($pdf) {
+//                            echo $pdf->output();
+//                        }, $record->last_name . '_' . $record->first_name . '_ID.pdf');
+//                    })
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
