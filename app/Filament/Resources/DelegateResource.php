@@ -106,7 +106,11 @@ class DelegateResource extends Resource
                                     ->default('delegate')
                                     ->required(),
                                 Forms\Components\Toggle::make('is_pk')
-                                ->label('Pastors Kid (PK)'),
+                                    ->label('Pastor’s Kid (PK)')
+                                    ->default(false)
+                                    ->dehydrateStateUsing(fn ($state) => $state ? 'yes' : 'no')
+                                    ->afterStateHydrated(fn ($component, $state) =>
+                                    $component->state($state === 'yes'))
                             ]),
                         Forms\Components\Textarea::make('concerns')
                             ->label('Health Concerns (if any)')
@@ -171,6 +175,12 @@ class DelegateResource extends Resource
                                     ])
                                     ->default('delegate')
                                     ->required(),
+                                Forms\Components\Toggle::make('is_pk')
+                                    ->label('Pastor’s Kid (PK)')
+                                    ->default(false)
+                                    ->dehydrateStateUsing(fn ($state) => $state ? 'yes' : 'no')
+                                    ->afterStateHydrated(fn ($component, $state) =>
+                                    $component->state($state === 'yes')),
                             ])
                             ->columns(4)
                             ->defaultItems(1)

@@ -20,6 +20,8 @@ class CreateDelegate extends CreateRecord
 
     protected static bool $canCreateAnother = false;
     protected array $createdIds = [];
+    protected ?int $individualId = null;
+
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
@@ -38,6 +40,7 @@ class CreateDelegate extends CreateRecord
                 'circuit_id' => 'required|exists:circuits,id',
                 'church_id' => 'required|exists:churches,id',
                 'role' => 'required|in:delegate,pastor,driver,guardian,working committee',
+                'is_pk' => 'nullable|in:yes,no',
             ]);
 
             if ($validator->fails()) {
@@ -57,6 +60,7 @@ class CreateDelegate extends CreateRecord
                 'church_id' => $data['church_id'],
                 'concerns' => $data['concerns'],
                 'role' => $data['role'],
+                'is_pk' => $data['is_pk'] ?? 'no',
             ];
         }
 
@@ -68,7 +72,8 @@ class CreateDelegate extends CreateRecord
             'delegates.*.nickname' => 'required|string|max:255',
             'delegates.*.age' => 'required|integer|min:1|max:99',
             'delegates.*.concerns' => 'required|string|max:255',
-            'delegates.*.role' => 'required|in:delegate,pastor',
+            'delegates.*.role' => 'required|in:delegate,pastor,driver,guardian,working committee',
+            'delegates.*.is_pk' => 'nullable|in:yes,no',
             'zone_id' => 'required|exists:zones,id',
             'circuit_id' => 'required|exists:circuits,id',
             'church_id' => 'required|exists:churches,id',
@@ -81,21 +86,46 @@ class CreateDelegate extends CreateRecord
 
         return $data;
     }
+    protected function afterCreate(): void
+    {
+        if ($this->record) {
+            $this->individualId = $this->record->id;
+        }
+    }
 
     public function create(bool $another = false): void
     {
         $data = $this->form->getState();
 
-        // ✅ INDIVIDUAL → let Filament handle it
+        // INDIVIDUAL REGISTRATION
         if (empty($data['is_group_registration'])) {
+
+            // Let Filament create the record
             parent::create($another);
+
+            // 🔑 FORCE record assignment
+            if ($this->record instanceof \App\Models\Delegates) {
+                $id = $this->record->id;
+            } else {
+                // fallback: fetch last created by user/context
+                $id = Delegates::latest('id')->value('id');
+            }
+
+            // Redirect explicitly with ID
+            $this->redirect(
+                DelegateResource::getUrl('registration-summary', [
+                    'ids' => [$id],
+                ])
+            );
+
             return;
         }
 
-        // ✅ GROUP REGISTRATION → FULL MANUAL CONTROL
+
+        // ✅ GROUP REGISTRATION
         $this->createdIds = [];
 
-        foreach ($data['delegates'] as $index => $delegate) {
+        foreach ($data['delegates'] as $delegate) {
             try {
                 $created = Delegates::create([
                     'first_name' => $delegate['first_name'],
@@ -109,6 +139,7 @@ class CreateDelegate extends CreateRecord
                     'church_id' => $data['church_id'],
                     'concerns' => $delegate['concerns'],
                     'role' => $delegate['role'],
+                    'is_pk' => $delegate['is_pk'] ?? 'no',
                 ]);
 
                 $this->createdIds[] = $created->id;
@@ -129,14 +160,13 @@ class CreateDelegate extends CreateRecord
                         ->persistent()
                         ->send();
 
-                    return; // 🔑 EXIT CLEANLY
+                    return;
                 }
 
                 throw $e;
             }
         }
 
-        // ✅ SUCCESS FLOW
         Session::put('created_delegate_ids', $this->createdIds);
 
         Notification::make()
@@ -145,15 +175,28 @@ class CreateDelegate extends CreateRecord
             ->body(count($this->createdIds).' delegates successfully registered.')
             ->send();
 
-        $this->redirect(DelegateResource::getUrl('registration-summary'));
+        $this->redirect(
+            DelegateResource::getUrl('registration-summary', [
+                'ids' => $this->createdIds,
+            ])
+        );
     }
+
 
 
     protected function getRedirectUrl(): string
     {
-        Session::put('created_delegate_ids', $this->createdIds);
-        return DelegateResource::getUrl('registration-summary');
+        // Individual registration → go to summary
+        if ($this->individualId) {
+            return DelegateResource::getUrl('registration-summary', [
+                'ids' => [$this->individualId],
+            ]);
+        }
+
+        // Group registration already redirects manually
+        return parent::getRedirectUrl();
     }
+
 
     protected function getCreatedNotification(): ?Notification
     {

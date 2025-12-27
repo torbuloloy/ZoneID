@@ -40,16 +40,15 @@ class RegistrationSummary extends Page implements HasTable
     {
         return $table
             ->query(function () {
-                // Get IDs stored in session from the Create page
-                $ids = Session::get('created_delegate_ids', []);
+                $ids = array_filter((array) request()->input('ids', []));
 
-                // If no IDs (e.g., direct access), show nothing or handle gracefully
                 if (empty($ids)) {
                     return Delegates::query()->whereRaw('1 = 0');
                 }
 
                 return Delegates::query()->whereIn('id', $ids);
             })
+
             ->columns([
                 TextColumn::make('first_name')->label('First Name'),
                 TextColumn::make('last_name')->label('Last Name'),
