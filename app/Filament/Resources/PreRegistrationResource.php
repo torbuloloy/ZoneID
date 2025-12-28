@@ -40,9 +40,6 @@ class PreRegistrationResource extends Resource
                 Tables\Columns\TextColumn::make('church.church_name')->label('Church')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('zone.zone_name')->label('Zone')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('circuit.circuit_name')->label('Circuit')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('contact_number')->label('Contact Number')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('amount_paid')->label('Amount Paid')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('reference_number')->label('Reference Number')->searchable()->sortable(),
             ])
             ->filters([
                 //
