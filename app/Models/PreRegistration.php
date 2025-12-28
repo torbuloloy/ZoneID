@@ -5,23 +5,30 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+
 class PreRegistration extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'last_name',
         'first_name',
-        'middle_name',
-        'church_id',
-        'circuit_id',
-        'zone_id',
+        'last_name',
         'age',
-        'role',
+        'church',
+        'zone',
+        'circuit',
+        'health_conditions',
+        'contact_number',
+        'amount_paid',
+        'reference_number',
+        'middle_name',
         'concerns',
+        'role',
+        'church_id',
+        'zone_id',
+        'circuit_id',
         'status',
         'submission_date',
-        'proof_of_payment',
     ];
 
     public function zone()

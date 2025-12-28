@@ -2,8 +2,11 @@
 
 namespace App\Filament\Resources;
 
+
+use App\Filament\Imports\DelegateImporter;
+use App\Filament\Imports\PreRegistrationImporter;
+use Filament\Tables\Actions\ImportAction;
 use App\Filament\Resources\PreRegistrationResource\Pages;
-use App\Filament\Resources\PreRegistrationResource\RelationManagers;
 use App\Models\PreRegistration;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -31,7 +34,15 @@ class PreRegistrationResource extends Resource
     {
         return $table
             ->columns([
-                //
+                Tables\Columns\TextColumn::make('first_name')->label('First Name')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('last_name')->label('Last Name')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('age')->label('Age')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('church.church_name')->label('Church')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('zone.zone_name')->label('Zone')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('circuit.circuit_name')->label('Circuit')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('contact_number')->label('Contact Number')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('amount_paid')->label('Amount Paid')->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('reference_number')->label('Reference Number')->searchable()->sortable(),
             ])
             ->filters([
                 //
@@ -39,6 +50,12 @@ class PreRegistrationResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
+            ->headerActions([
+                ImportAction::make()
+                    ->label('Import Delegates')
+                    ->importer(PreRegistrationImporter::class),
+            ])
+
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),

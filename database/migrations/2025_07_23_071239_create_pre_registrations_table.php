@@ -16,16 +16,19 @@ return new class extends Migration
             $table->string('last_name');
             $table->string('first_name');
             $table->string('middle_name')->nullable();
-            $table->foreignId('church_id')->constrained()->onDelete('cascade');
-            $table->foreignId('circuit_id')->constrained()->onDelete('cascade');
-            $table->foreignId('zone_id')->constrained()->onDelete('cascade');
-            $table->integer('age')->nullable();
-            $table->string('role')->nullable();
+            $table->string('suffix')->default('');
+            $table->string('nickname')->default('');
+            $table->foreignId('church_id')->constrained('churches')->onDelete('cascade');
+            $table->foreignId('circuit_id')->constrained('circuits')->onDelete('cascade');
+            $table->foreignId('zone_id')->constrained('zones')->onDelete('cascade');
+            $table->integer('age');
+            $table->enum('role', ['delegate', 'pastor', 'driver', 'guardian', 'working committee' ]);
+            $table->enum('is_pk', ['yes', 'no'])->default('no');
             $table->text('concerns')->nullable();
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
-            $table->dateTime('submission_date')->useCurrent();
-            $table->string('proof_of_payment')->nullable();
             $table->timestamps();
+
+            $table->unique(['last_name', 'first_name', 'suffix', 'church_id'], 'unique_delegate_per_church');
+
         });
     }
 
