@@ -107,11 +107,11 @@ class DelegatesExport implements FromCollection, WithHeadings, WithStyles, WithE
         $summary = collect();
         $summary->push($this->blankRow()); // Spacer row
 
-        // Totals
+// Totals
         $summary->push($this->summaryRow('TOTAL ON-SITE REGISTRATIONS', DB::table('delegates')->count()));
         $summary->push($this->summaryRow('TOTAL PRE-REGISTRATIONS', DB::table('pre_registrations')->count()));
 
-        // Roles
+// Roles
         $summary->push($this->summaryRow('TOTAL DELEGATES', DB::table('delegates')->where('role', 'delegate')->count()));
         $summary->push($this->summaryRow('TOTAL PASTORS', DB::table('delegates')->where('role', 'pastor')->count()));
         $summary->push($this->summaryRow(
@@ -119,7 +119,29 @@ class DelegatesExport implements FromCollection, WithHeadings, WithStyles, WithE
             DB::table('delegates')->where('role', 'working committee')->count()
         ));
 
-        // Highest church delegates
+// NEW: PK count
+        $summary->push($this->summaryRow(
+            'TOTAL PK (YES)',
+            DB::table('delegates')->where('is_pk', 'yes')->count()
+        ));
+
+// NEW: Age brackets
+        $summary->push($this->summaryRow(
+            'TOTAL AGE 20 AND UP',
+            DB::table('delegates')->where('age', '>=', 20)->count()
+        ));
+
+        $summary->push($this->summaryRow(
+            'TOTAL AGE 15 - 19',
+            DB::table('delegates')->whereBetween('age', [15, 19])->count()
+        ));
+
+        $summary->push($this->summaryRow(
+            'TOTAL AGE 14 AND BELOW',
+            DB::table('delegates')->where('age', '<=', 14)->count()
+        ));
+
+// Highest church delegates
         $topChurch = DB::table('delegates')
             ->join('churches', 'delegates.church_id', '=', 'churches.id')
             ->select('churches.church_name', DB::raw('COUNT(*) as total'))
