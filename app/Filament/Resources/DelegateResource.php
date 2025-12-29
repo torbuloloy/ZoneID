@@ -263,6 +263,8 @@ class DelegateResource extends Resource
                 TextColumn::make('is_pk')
                     ->label('PK')
                     ->badge()
+                    ->searchable()
+                    ->sortable()
                     ->formatStateUsing(fn (string $state): string => strtoupper($state))
                     ->color(fn (string $state): string => match ($state) {
                         'yes' => 'success',
